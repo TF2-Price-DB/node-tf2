@@ -22,7 +22,7 @@
 		"axios": "^1.18.1",
 		"bytebuffer": "^5.0.1",
 		"protobufjs": "^7.6.5",
-		"tf2-backpack": "^1.2.0",
+		"tf2-backpack": "^1.2.3",
 		"vdf": "^0.0.2"
 	},
 	"devDependencies": {
