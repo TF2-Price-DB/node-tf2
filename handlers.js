@@ -1,5 +1,4 @@
 const ByteBuffer = require('bytebuffer');
-const Axios = require('axios').default;
 const SteamID = require('steamid');
 const VDF = require('vdf');
 
@@ -8,6 +7,7 @@ const Language = require('./language.js');
 const Schema = require('./protobufs/generated/_load.js');
 
 const handlers = TeamFortress2.prototype._handlers;
+const ACCEPT_LANGUAGE = 'en-US,en;q=0.9';
 
 // ClientWelcome, ServerWelcome, ClientGoodbye, and ServerGoodbye
 handlers[Language.ClientWelcome] = function(body) {
@@ -45,26 +45,29 @@ handlers[Language.ServerGoodbye] = function(body) {
 };
 
 // Item schema
-handlers[Language.UpdateItemSchema] = function(body) {
+handlers[Language.UpdateItemSchema] = async function(body) {
 	let proto = decodeProto(Schema.CMsgUpdateItemSchema, body);
 	this.emit('itemSchema', proto.item_schema_version.toString(16).toUpperCase(), proto.items_game_url);
 
-	Axios({
-        method: 'GET',
-        url: proto.items_game_url,
-    	})
-        .then((response) => {
-            const body = response.data;
-            this.itemSchema = VDF.parse(body).items_game;
-            this.emit('itemSchemaLoaded');
-        })
-        .catch((err) => {
-            if (err) {
-                this.emit('debug', 'Unable to download items_game.txt: ' + err);
-                this.emit('itemSchemaError', err);
-                return;
-            }
-        });
+	try {
+		const response = await fetch(proto.items_game_url, {
+			method: 'GET',
+			headers: {
+				'accept-language': ACCEPT_LANGUAGE
+			}
+		});
+		// Mimic Axios behavior by throwing an error on bad HTTP statuses (4xx/5xx)
+		// As native fetch does not reject the promise on HTTP status errors
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+		const bodyText = await response.text();
+		this.itemSchema = VDF.parse(bodyText).items_game;
+		this.emit('itemSchemaLoaded');
+	} catch (err) {
+		this.emit('debug', 'Unable to download items_game.txt: ' + err);
+		this.emit('itemSchemaError', err);
+	}
 };
 
 // Various notifications (why do we need three distinct interfaces??)
