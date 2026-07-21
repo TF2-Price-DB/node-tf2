@@ -20,11 +20,11 @@
 	},
 	"dependencies": {
 		"bytebuffer": "^5.0.1",
-		"protobufjs": "^7.6.5",
 		"tf2-backpack": "^1.2.3",
 		"vdf": "^0.0.2"
 	},
 	"devDependencies": {
+		"protobufjs-cli": "^2.6.1",
 		"steam-user": "^5.3.0",
 		"steamid": "^2.1.0"
 	},
