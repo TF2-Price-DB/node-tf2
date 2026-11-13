@@ -26,6 +26,19 @@ let user = new SteamUser();
 let tf2 = new TeamFortress2(user);
 ```
 
+The optional second constructor argument accepts `loadItemSchema` (default `true`):
+
+```js
+let tf2 = new TeamFortress2(user, {loadItemSchema: false});
+```
+
+Set this to `false` if your application already maintains an item schema. The client still
+emits `itemSchema` with the version and URL, but does not download or parse `items_game.txt`.
+`itemSchemaLoaded` and `itemSchemaError` are not emitted, and `tf2.itemSchema` remains undefined.
+Item broadcasts still include the username, destruction flag, and defindex, but their rendered
+message is `null`; applications must provide their own item-name lookup and message formatting.
+Other GC handlers and localization-based display notifications remain enabled.
+
 To initialize your GC connection, just launch TF2 via SteamUser normally:
 
 ```js
@@ -199,7 +212,7 @@ Emitted when we disconnect from the GC. You shouldn't use any methods until `con
 - `version` - The current version of the schema as a hexadecimal string
 - `itemsGameUrl` - The URL to the current items_game.txt
 
-Emitted when we get an updated item schema from the GC. node-tf2 will automatically download and parse the updated items_game.txt and will emit `itemSchemaLoaded` when complete.
+Emitted when we get an updated item schema from the GC. Unless `loadItemSchema` is `false`, node-tf2 will automatically download and parse the updated items_game.txt and will emit `itemSchemaLoaded` when complete.
 
 ### itemSchemaLoaded
 

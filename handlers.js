@@ -49,6 +49,10 @@ handlers[Language.UpdateItemSchema] = async function(body) {
 	let proto = decodeProto(Schema.CMsgUpdateItemSchema, body);
 	this.emit('itemSchema', proto.item_schema_version.toString(16).toUpperCase(), proto.items_game_url);
 
+	if (!this._loadItemSchema) {
+		return;
+	}
+
 	try {
 		const response = await fetch(proto.items_game_url, {
 			method: 'GET',

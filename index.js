@@ -13,12 +13,13 @@ module.exports = TeamFortress2;
 
 Util.inherits(TeamFortress2, EventEmitter);
 
-function TeamFortress2(steam) {
+function TeamFortress2(steam, options = {}) {
 	if (steam.packageName != 'steam-user' || !steam.packageVersion || !steam.constructor) {
 		throw new Error('tf2 v3 only supports steam-user v4.2.0 or later.');
 	}
 
 	this._steam = steam;
+	this._loadItemSchema = options.loadItemSchema !== false;
 	this.haveGCSession = false;
 	this._isInTF2 = false;
 

@@ -4,7 +4,7 @@ import * as Backpack from 'tf2-backpack';
 import SteamID from 'steamid';
 
 declare class TF2 extends EventEmitter {
-    constructor(client: SteamUser);
+    constructor(client: SteamUser, options?: TF2.Options);
 
     haveGCSession: boolean;
 
@@ -81,7 +81,7 @@ declare class TF2 extends EventEmitter {
 
     on(
         event: 'itemBroadcast',
-        handler: (message: string, username: string, wasDestruction: boolean, defindex: number) => void
+        handler: (message: string | null, username: string, wasDestruction: boolean, defindex: number) => void
     ): this;
 
     on(event: 'tradeResponse', handler: (response: number, tradeID: string) => void): this;
@@ -115,6 +115,9 @@ declare class TF2 extends EventEmitter {
 }
 
 declare namespace TF2 {
+    interface Options {
+        loadItemSchema?: boolean;
+    }
     export enum GCGoodbyeReason {
         GC_GOING_DOWN = 1,
 	    NO_SESSION = 2
